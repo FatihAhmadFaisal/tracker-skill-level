@@ -219,6 +219,12 @@ Antarmuka sekarang bisa dipakai dalam **Bahasa Indonesia** atau **English**, dan
 - Teks Indonesia tetap menjadi sumber utama di markup dan kode. `i18n.js` menyediakan kamus English, aturan untuk teks dinamis, dan pemulihan saat kembali ke Indonesia.
 - Tanpa dependency baru; tetap satu halaman statis yang bisa dijalankan dengan server lokal.
 
+## Versi 4.6.1 — Perbaikan tata letak sumbu grafik
+
+- Label sumbu-X grafik sekarang berada tepat di bawah area batang, bukan di kolom sumbu-Y. Sebelumnya label menumpuk di kolom sempit sehingga terlihat bertabrakan dan area grafik ikut terdesak.
+- Label yang terlalu rapat disembunyikan otomatis dari kiri (label periode terbaru di kanan selalu tampil), lalu disesuaikan lagi saat ukuran jendela atau bahasa berubah.
+- Tautan aset memakai penanda versi (`?v=4.6.1`) agar browser langsung memuat CSS/JS terbaru.
+
 ## Versi 4.6 — Statistik EXP per skill
 
 - Bagian baru **Statistik EXP** (sidebar → **Statistik**) menampilkan grafik batang EXP untuk satu skill tertentu.

@@ -7,7 +7,7 @@
 
 const STORAGE_KEY = 'levelup.realLife.v1';
 const BACKUP_KEY = 'levelup.realLife.backup.v1';
-const APP_VERSION = '4.6.0';
+const APP_VERSION = '4.6.1';
 const MAX_IMPORT_BYTES = 8 * 1024 * 1024;
 const MAX_EXP_ADD = 1000000;
 const MAX_HISTORY = 200;
@@ -319,6 +319,7 @@ function applyLanguage(lang) {
   }
 
   updateLangSwitch();
+  fitChartTicks();
 }
 
 function updateLangSwitch() {
@@ -1727,6 +1728,38 @@ function chartTooltipLabel(range, bucket) {
   return chartFormatDate({ weekday: 'short', day: 'numeric', month: 'short' }, bucket.start);
 }
 
+/* Sembunyikan label sumbu-X tertentu yang akan bertabrakan, mulai dari
+   bucket terbaru di kanan supaya tanggal terkini selalu terlihat. */
+function fitChartTicks() {
+  if (!el.chartStage) return;
+
+  const axis = el.chartStage.querySelector('.chart-x');
+  if (!axis || !axis.getBoundingClientRect().width) return;
+
+  const ticks = Array.from(axis.querySelectorAll('span'));
+  const minGap = 9;
+  let lastLeft = Infinity;
+
+  for (let index = ticks.length - 1; index >= 0; index -= 1) {
+    const tick = ticks[index];
+    const label = tick.firstElementChild;
+    if (!label) continue;
+
+    const tickRect = tick.getBoundingClientRect();
+    const labelRect = label.getBoundingClientRect();
+    const center = tickRect.left + tickRect.width / 2;
+    const left = center - labelRect.width / 2;
+    const right = center + labelRect.width / 2;
+
+    if (right + minGap <= lastLeft) {
+      tick.classList.remove('is-hidden');
+      lastLeft = left;
+    } else {
+      tick.classList.add('is-hidden');
+    }
+  }
+}
+
 function renderStatistics() {
   if (!el.chartSkill || !el.chartRange || !el.chartSummary || !el.chartStage) return;
 
@@ -1848,7 +1881,7 @@ function renderStatistics() {
   }).join('');
 
   const ticks = buckets
-    .map((bucket) => `<span>${escapeHtml(chartTickLabel(range, bucket))}</span>`)
+    .map((bucket) => `<span><i>${escapeHtml(chartTickLabel(range, bucket))}</i></span>`)
     .join('');
 
   const topLabel = max > 0 ? formatNumber(max) : '0';
@@ -1866,6 +1899,9 @@ function renderStatistics() {
       <div class="chart-x" aria-hidden="true">${ticks}</div>
     </div>
   `;
+
+  fitChartTicks();
+  window.setTimeout(fitChartTicks, 0);
 }
 
 /* =========================================================
@@ -3565,6 +3601,8 @@ function bindEvents() {
       renderStatistics();
     });
   }
+
+  window.addEventListener('resize', fitChartTicks);
 
   el.skillName.addEventListener('input', () => {
     el.nameCount.textContent = `${el.skillName.value.length} / 32`;
