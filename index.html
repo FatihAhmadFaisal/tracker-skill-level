@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070a0f">
+  <meta name="description" content="LevelUp adalah real-life skill tracker bergaya RPG. Catat progres, kumpulkan EXP, dan naikkan level hidupmu.">
+  <title>LevelUp — Real-Life Skill Tracker</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="i18n.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- ===== SVG ICON SPRITE ===== -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-spark" viewBox="0 0 24 24">
+      <path d="M12 2.5l2.1 6.2 6.4 2.1-6.4 2.1L12 19.5l-2.1-6.6-6.4-2.1 6.4-2.1L12 2.5z"/>
+      <path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>
+    </symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24">
+      <rect x="3.5" y="3.5" width="7" height="7" rx="2"/>
+      <rect x="13.5" y="3.5" width="7" height="7" rx="2"/>
+      <rect x="3.5" y="13.5" width="7" height="7" rx="2"/>
+      <rect x="13.5" y="13.5" width="7" height="7" rx="2"/>
+    </symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24">
+      <path d="M12 3.5L21 8l-9 4.5L3 8l9-4.5z"/>
+      <path d="M3 12l9 4.5 9-4.5"/>
+      <path d="M3 16l9 4.5 9-4.5"/>
+    </symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24">
+      <path d="M3 12h4l2.5-6 5 12 2.5-6h4"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14"/>
+    </symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24">
+      <path d="M4 12h16M14 6l6 6-6 6"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="7"/>
+      <path d="M16.5 16.5L21 21"/>
+    </symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24">
+      <path d="M6 9l6 6 6-6"/>
+    </symbol>
+    <symbol id="i-more" viewBox="0 0 24 24">
+      <circle cx="5" cy="12" r="1.6"/>
+      <circle cx="12" cy="12" r="1.6"/>
+      <circle cx="19" cy="12" r="1.6"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6L6 18"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <path d="M4 7h16M9 7V4.5h6V7M7 7l.8 13h8.4L17 7M10 11v5M14 11v5"/>
+    </symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24">
+      <path d="M12 20h9"/>
+      <path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/>
+    </symbol>
+    <symbol id="i-book" viewBox="0 0 24 24">
+      <path d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 004 21.5v-16z"/>
+      <path d="M4 19a2 2 0 012-2h14M8 7h8M8 11h5"/>
+    </symbol>
+    <symbol id="i-book-open" viewBox="0 0 24 24">
+      <path d="M12 6.6C10.4 5.2 8.4 4.5 6 4.5c-1 0-2 .1-3 .4v13.7c1-.3 2-.4 3-.4 2.4 0 4.4.7 6 2.1 1.6-1.4 3.6-2.1 6-2.1 1 0 2 .1 3 .4V4.9c-1-.3-2-.4-3-.4-2.4 0-4.4.7-6 2.1z"/>
+      <path d="M12 6.6v13.7"/>
+      <path d="M5.5 8.6c1.7 0 3.2.4 4.5 1.2M5.5 11.7c1.7 0 3.2.4 4.5 1.2M18.5 8.6c-1.7 0-3.2.4-4.5 1.2M18.5 11.7c-1.7 0-3.2.4-4.5 1.2"/>
+    </symbol>
+    <symbol id="i-dumbbell" viewBox="0 0 24 24">
+      <path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>
+    </symbol>
+    <!-- Shoe outline adapted from Tabler Icons (MIT): https://tabler.io/icons/icon/shoe -->
+    <symbol id="i-running-shoe" viewBox="0 0 24 24">
+      <path d="M4 6h5.426a1 1 0 01.863.496l1.064 1.823a3 3 0 001.896 1.407l4.677 1.114a4 4 0 013.074 3.89v2.27a1 1 0 01-1 1h-16a1 1 0 01-1-1v-10a1 1 0 011-1"/>
+      <path d="M14 13l1-2"/>
+      <path d="M8 18v-1a4 4 0 00-4-4H3"/>
+      <path d="M10 12l1.5-3"/>
+    </symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24">
+      <path d="M4 20l4-1 11-11a2.5 2.5 0 00-3.5-3.5L4.5 15.5 4 20z"/>
+      <path d="M13.5 5.5L18.5 10.5M4 20h5"/>
+    </symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24">
+      <path d="M9.5 3.5A3 3 0 006.6 8 3 3 0 005 13a3 3 0 002 5 3 3 0 005.5 2V5.5a2 2 0 00-3-2z"/>
+      <path d="M14.5 3.5A3 3 0 0117.4 8 3 3 0 0119 13a3 3 0 01-2 5 3 3 0 01-5.5 2"/>
+      <path d="M9 8h2M13 12h2M9 16h2"/>
+    </symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24">
+      <path d="M12 3a9 9 0 000 18h1.2a1.8 1.8 0 001.2-3.1 1.8 1.8 0 011.2-3.1H18A3 3 0 0021 12a9 9 0 00-9-9z"/>
+      <circle cx="7.5" cy="11" r=".8"/>
+      <circle cx="9.5" cy="7" r=".8"/>
+      <circle cx="14" cy="6.5" r=".8"/>
+      <circle cx="17" cy="9" r=".8"/>
+    </symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24">
+      <rect x="3" y="7" width="18" height="13" rx="3"/>
+      <path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2M3 12h18M10 12v2h4v-2"/>
+    </symbol>
+    <symbol id="i-music" viewBox="0 0 24 24">
+      <path d="M9 18V5l11-2v13"/>
+      <circle cx="6" cy="18" r="3"/>
+      <circle cx="17" cy="16" r="3"/>
+    </symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24">
+      <path d="M12 21V11"/>
+      <path d="M12 13C7.5 13 5 10 5 5c5 0 7 2.5 7 6"/>
+      <path d="M12 10c.5-4 3-6 7-6 0 4.5-2.5 7-7 7"/>
+    </symbol>
+    <symbol id="i-code" viewBox="0 0 24 24">
+      <path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>
+    </symbol>
+    <symbol id="i-languages" viewBox="0 0 24 24">
+      <path d="M4 5h10M9 3v2c0 5-2.5 8-6 10M6 8c1.5 3 4 5 7 6"/>
+      <path d="M14 21l4-11 4 11M15.5 17h5"/>
+    </symbol>
+    <symbol id="i-chef" viewBox="0 0 24 24">
+      <path d="M7 3v7a2 2 0 004 0V3M9 10v11M18 3c-2 2.5-2 5.5 0 8v10"/>
+    </symbol>
+    <symbol id="i-target" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <circle cx="12" cy="12" r="4.5"/>
+      <circle cx="12" cy="12" r="1"/>
+    </symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24">
+      <path d="M12 22c4.5 0 7-2.8 7-6.5 0-3.2-2-5.2-3.2-6.8-.9-1.2-1.3-2.8-1.3-4.7-3.2 1.5-5.3 4.4-5.3 7.1 0 1.3.4 2.3.4 2.3S8.3 12 7.2 10.7C6.4 12 5 13.4 5 15.5 5 19.2 7.5 22 12 22z"/>
+    </symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24">
+      <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
+    </symbol>
+    <symbol id="i-star" viewBox="0 0 24 24">
+      <path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9L12 3z"/>
+    </symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24">
+      <path d="M4 20V10M10 20V4M16 20v-7M22 20V7"/>
+    </symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24">
+      <path d="M8 4h8v5a4 4 0 01-8 0V4zM8 6H4v2a4 4 0 004 4M16 6h4v2a4 4 0 01-4 4M12 13v4M8 21h8M9 17h6"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M4.5 12.5l5 5L20 6.5"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 11v5M12 8h.01"/>
+    </symbol>
+    <symbol id="i-database" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="5.5" rx="8" ry="3"/>
+      <path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 7v5l3.5 2"/>
+    </symbol>
+    <symbol id="i-wand" viewBox="0 0 24 24">
+      <path d="M4 20L16 8M14 3v3M20 9h-3M18.5 4.5l-2 2M9 3l.5 2M3 9l2 .5"/>
+      <path d="M15.5 6.5l2 2"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 3v12M7 10l5 5 5-5M5 20h14"/>
+    </symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24">
+      <path d="M12 21V9M7 14l5-5 5 5M5 4h14"/>
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>
+    </symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24">
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </symbol>
+    <symbol id="i-send" viewBox="0 0 24 24">
+      <path d="M21 3L10.5 13.5M21 3l-6.5 18-4-8-8-4L21 3z"/>
+    </symbol>
+  </svg>
+
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient-blob blob-a"></span>
+    <span class="ambient-blob blob-b"></span>
+    <span class="ambient-blob blob-c"></span>
+    <span class="ambient-grid"></span>
+    <span class="ambient-noise"></span>
+  </div>
+
+  <div class="app-shell">
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" aria-label="Navigasi utama">
+      <a class="brand" href="#overview" aria-label="LevelUp, kembali ke dashboard">
+        <span class="brand-mark">
+          <svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg>
+        </span>
+        <span class="brand-word">
+          <span class="brand-name">LEVEL<span>UP</span></span>
+          <span class="brand-tag">REAL-LIFE SKILL OS</span>
+        </span>
+      </a>
+
+      <nav class="side-nav">
+        <p class="nav-label">COMMAND</p>
+        <a class="nav-link is-active" href="#overview" data-nav="overview">
+          <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg></span>
+          <span class="nav-text">Overview</span>
+          <span class="nav-arrow">01</span>
+        </a>
+        <a class="nav-link" href="#skills" data-nav="skills">
+          <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg></span>
+          <span class="nav-text">Skill Arsenal</span>
+          <span class="nav-count" id="navSkillCount">00</span>
+        </a>
+        <a class="nav-link" href="#activity" data-nav="activity">
+          <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#i-pulse"></use></svg></span>
+          <span class="nav-text">Quest Log</span>
+          <span class="nav-count" id="navQuestCount">00</span>
+        </a>
+      </nav>
+
+      <div class="side-formula">
+        <div class="side-formula-head">
+          <span class="live-label"><span class="status-dot"></span> LEVEL ENGINE</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-bolt"></use></svg>
+        </div>
+        <p class="formula-caption">Kebutuhan EXP</p>
+        <div class="formula-big">N <span>×</span> 9</div>
+        <div class="formula-row"><span>LV 1 → 2</span><span>9 EXP</span></div>
+        <div class="formula-row"><span>LV 2 → 3</span><span>18 EXP</span></div>
+        <div class="formula-row"><span>LV 3 → 4</span><span>27 EXP</span></div>
+        <p class="formula-note">Sisa EXP otomatis dibawa ke level berikutnya.</p>
+      </div>
+
+      <div class="sidebar-spacer"></div>
+
+      <div class="sidebar-player">
+        <div class="player-avatar" aria-hidden="true">
+          <span>P1</span>
+          <i></i>
+        </div>
+        <div class="player-copy">
+          <strong>Local Player</strong>
+          <span><span class="status-dot"></span> Data tersimpan lokal</span>
+        </div>
+        <svg class="icon player-badge" aria-hidden="true"><use href="#i-database"></use></svg>
+      </div>
+
+      <p class="sidebar-version">SYSTEM v4.5.0 <span>//</span> LOCAL MODE</p>
+    </aside>
+
+    <!-- ===== MAIN ===== -->
+    <main class="main">
+      <div class="main-inner">
+        <header class="topbar">
+          <div class="topbar-left">
+            <a class="mobile-brand" href="#overview" aria-label="LevelUp">
+              <span class="brand-mark small"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg></span>
+              <span class="brand-name">LEVEL<span>UP</span></span>
+            </a>
+            <span class="topbar-system"><span class="status-dot"></span> SYSTEM ONLINE</span>
+            <span class="topbar-slash">/</span>
+            <span class="topbar-page">DASHBOARD</span>
+          </div>
+          <div class="topbar-right">
+            <div class="lang-switch" id="langSwitch" role="group" aria-label="Bahasa antarmuka" title="Ganti bahasa">
+              <button type="button" data-lang-choice="id" aria-pressed="true">ID</button>
+              <button type="button" data-lang-choice="en" aria-pressed="false">EN</button>
+            </div>
+            <span class="date-chip">
+              <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+              <span id="currentDate">—</span>
+            </span>
+            <span class="save-chip" id="saveChip" title="Data disimpan di localStorage">
+              <span class="status-dot"></span>
+              <span id="saveText">AUTO-SAVE</span>
+            </span>
+            <button class="btn btn-ai topbar-ai" id="aiTrigger" type="button" aria-controls="aiDrawer" aria-expanded="false">
+              <svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg>
+              <span>AI Coach</span>
+            </button>
+            <button class="btn btn-primary topbar-add" type="button" data-action="add-skill">
+              <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+              <span>Skill Baru</span>
+            </button>
+          </div>
+        </header>
+
+        <section class="hero" id="overview" aria-labelledby="heroTitle">
+          <div class="hero-grid" aria-hidden="true"></div>
+          <div class="hero-hud" aria-hidden="true">
+            <span class="hud-corner hud-tl"></span>
+            <span class="hud-corner hud-tr"></span>
+            <span class="hud-corner hud-bl"></span>
+            <span class="hud-corner hud-br"></span>
+          </div>
+
+          <div class="hero-copy">
+            <div class="eyebrow">
+              <span class="eyebrow-line"></span>
+              <span id="greetingText">SELAMAT DATANG, ADVENTURER</span>
+            </div>
+            <h1 id="heroTitle">Naikkan level<br><span class="text-gradient">hidupmu.</span></h1>
+            <p class="hero-sub">Setiap latihan adalah quest. Ubah usaha di dunia nyata menjadi EXP, dan saksikan levelmu bertumbuh.</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary btn-lg" type="button" data-action="add-skill">
+                <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+                Mulai Skill Baru
+              </button>
+              <a class="btn btn-ghost btn-lg" href="#skills">
+                Lihat Arsenal
+                <svg class="icon rotate-90" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+              </a>
+            </div>
+            <p class="hero-note">
+              <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+              Skill baru mulai dari Level 1 · tersimpan otomatis di perangkat ini
+            </p>
+          </div>
+
+          <div class="rank-panel" aria-label="Level keseluruhan">
+            <div class="rank-visual">
+              <span class="orbit orbit-a" aria-hidden="true"></span>
+              <span class="orbit orbit-b" aria-hidden="true"></span>
+              <span class="orbit-node node-a" aria-hidden="true"></span>
+              <span class="orbit-node node-b" aria-hidden="true"></span>
+              <svg class="rank-ring" viewBox="0 0 240 240" aria-hidden="true">
+                <circle class="rank-track" cx="120" cy="120" r="106"></circle>
+                <circle class="rank-progress" id="rankProgress" cx="120" cy="120" r="106" pathLength="100"></circle>
+              </svg>
+              <div class="rank-core">
+                <span class="rank-kicker">ADVENTURER</span>
+                <strong class="rank-level" id="overallLevel">01</strong>
+                <span class="rank-name" id="overallRank">Initiate</span>
+              </div>
+            </div>
+            <div class="rank-meta">
+              <span class="rank-meta-label">OVERALL PROGRESS</span>
+              <div class="rank-meta-row">
+                <span id="overallExpText">0 / 9 EXP</span>
+                <span id="overallPercent">0%</span>
+              </div>
+              <div class="rank-meta-track"><span id="overallBar"></span></div>
+            </div>
+            <div class="rank-title-next">
+              <span class="rank-title-next-label">GELAR BERIKUTNYA</span>
+              <span class="rank-title-next-value">
+                <strong id="nextTitleName">Explorer</strong>
+                <span id="nextTitleLevel">LVL 5</span>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section class="stats-grid" aria-label="Statistik skill">
+          <article class="stat-card">
+            <div class="stat-top">
+              <span class="stat-icon lime"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg></span>
+              <span class="stat-code">01</span>
+            </div>
+            <strong class="stat-value" id="statSkills">00</strong>
+            <span class="stat-label">Skill Aktif</span>
+            <small class="stat-hint" id="statSkillsHint">Arsenal masih kosong</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top">
+              <span class="stat-icon cyan"><svg class="icon" aria-hidden="true"><use href="#i-bolt"></use></svg></span>
+              <span class="stat-code">02</span>
+            </div>
+            <strong class="stat-value" id="statExp">0</strong>
+            <span class="stat-label">Total EXP</span>
+            <small class="stat-hint">EXP sepanjang waktu</small>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top">
+              <span class="stat-icon violet"><svg class="icon" aria-hidden="true"><use href="#i-trophy"></use></svg></span>
+              <span class="stat-code">03</span>
+            </div>
+            <strong class="stat-value" id="statHighest">—</strong>
+            <span class="stat-label">Level Tertinggi</span>
+            <small class="stat-hint" id="statHighestHint">Belum ada data</small>
+          </article>
+          <article class="stat-card stat-progress-card">
+            <div class="stat-top">
+              <span class="stat-icon amber"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg></span>
+              <span class="stat-code">04</span>
+            </div>
+            <strong class="stat-value" id="statAverage">0%</strong>
+            <span class="stat-label">Rata-rata Progres</span>
+            <div class="stat-mini-track"><span id="statAverageBar"></span></div>
+          </article>
+        </section>
+
+        <div class="workspace">
+          <section class="skills-section" id="skills" aria-labelledby="skillsTitle">
+            <div class="section-head">
+              <div>
+                <div class="section-kicker"><span>02</span> // ARSENAL</div>
+                <h2 id="skillsTitle">Skill Kamu</h2>
+                <p class="section-sub">Kelola progres setiap kemampuan di satu tempat.</p>
+              </div>
+              <div class="toolbar">
+                <label class="search-box" for="skillSearch">
+                  <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+                  <input id="skillSearch" type="search" placeholder="Cari skill..." autocomplete="off" aria-label="Cari skill">
+                  <kbd>/</kbd>
+                </label>
+                <label class="select-box">
+                  <span class="sr-only">Urutkan skill</span>
+                  <select id="sortSelect" aria-label="Urutkan skill">
+                    <option value="recent">Terbaru</option>
+                    <option value="level">Level tertinggi</option>
+                    <option value="progress">Hampir naik</option>
+                    <option value="name">Nama A-Z</option>
+                  </select>
+                  <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+                </label>
+              </div>
+            </div>
+
+            <div class="results-bar">
+              <span id="skillsResultText">0 skill</span>
+              <span class="results-rule"></span>
+              <span class="results-note"><span class="status-dot"></span> EXP tersinkron lokal</span>
+            </div>
+
+            <div class="skill-grid" id="skillsGrid"></div>
+
+            <div class="empty-state" id="emptyState" hidden>
+              <div class="empty-visual" aria-hidden="true">
+                <span class="empty-ring"></span>
+                <span class="empty-ring second"></span>
+                <span class="empty-core"><svg class="icon"><use href="#i-wand"></use></svg></span>
+              </div>
+              <h3>Arsenalmu masih kosong</h3>
+              <p>Mulai dari satu skill kecil. Level 1 selalu menjadi awal yang baik.</p>
+              <button class="btn btn-primary" type="button" data-action="add-skill">
+                <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+                Tambah Skill Pertama
+              </button>
+            </div>
+
+            <div class="empty-state compact" id="noResults" hidden>
+              <div class="empty-visual mini" aria-hidden="true">
+                <span class="empty-core"><svg class="icon"><use href="#i-search"></use></svg></span>
+              </div>
+              <h3>Skill tidak ditemukan</h3>
+              <p>Coba kata kunci lain atau tampilkan semua skill.</p>
+              <button class="btn btn-ghost" type="button" data-action="clear-search">Bersihkan Pencarian</button>
+            </div>
+          </section>
+
+          <aside class="side-rail" id="activity" aria-label="Aktivitas dan fokus">
+            <section class="panel focus-panel">
+              <div class="panel-head">
+                <div>
+                  <div class="section-kicker"><span>03</span> // NEXT TARGET</div>
+                  <h2 class="panel-title">Paling Dekat</h2>
+                </div>
+                <span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg></span>
+              </div>
+              <div id="focusContent"></div>
+            </section>
+
+            <section class="panel activity-panel">
+              <div class="panel-head">
+                <div>
+                  <div class="section-kicker"><span>04</span> // QUEST LOG</div>
+                  <h2 class="panel-title">Aktivitas Terakhir</h2>
+                </div>
+                <span class="live-label"><span class="status-dot"></span> LIVE</span>
+              </div>
+              <div class="activity-list" id="activityList"></div>
+            </section>
+
+            <div class="local-note">
+              <svg class="icon" aria-hidden="true"><use href="#i-database"></use></svg>
+              <p><strong>Local-first.</strong> Semua level dan EXP disimpan di localStorage browser ini.</p>
+            </div>
+          </aside>
+        </div>
+
+        <section class="panel data-panel" id="data" aria-labelledby="dataTitle">
+          <div class="panel-head data-head">
+            <div>
+              <div class="section-kicker"><span>05</span> // DATA VAULT</div>
+              <h2 class="panel-title" id="dataTitle">Amankan Datamu</h2>
+              <p class="data-sub">Unduh cadangan JSON, impor dari perangkat lain, atau pulihkan backup otomatis. Semua file tetap diproses di browser ini.</p>
+            </div>
+            <span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#i-database"></use></svg></span>
+          </div>
+
+          <div class="data-actions">
+            <button class="btn btn-primary" type="button" data-action="export-data">
+              <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+              Export Data
+            </button>
+            <button class="btn btn-ghost" type="button" data-action="import-data">
+              <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>
+              Import Data
+            </button>
+            <button class="btn btn-ghost" type="button" data-action="restore-backup" id="restoreBackupBtn" disabled>
+              <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+              Pulihkan Backup
+            </button>
+            <input id="importFileInput" type="file" accept="application/json,.json" hidden>
+          </div>
+
+          <div class="data-stats">
+            <div class="data-stat">
+              <span>Skill tersimpan</span>
+              <strong id="dataSkillCount">0</strong>
+            </div>
+            <div class="data-stat">
+              <span>Total EXP</span>
+              <strong id="dataTotalExp">0</strong>
+            </div>
+            <div class="data-stat">
+              <span>Riwayat</span>
+              <strong id="dataHistoryCount">0</strong>
+            </div>
+            <div class="data-stat">
+              <span>Terakhir diubah</span>
+              <strong id="dataUpdatedAt">—</strong>
+            </div>
+          </div>
+
+          <div class="data-backup" id="dataBackupInfo">
+            <span class="data-backup-icon"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg></span>
+            <p>Belum ada backup otomatis. Backup dibuat sebelum import atau restore.</p>
+          </div>
+
+          <p class="data-note">
+            <svg class="icon" aria-hidden="true"><use href="#i-database"></use></svg>
+            <span>Import tidak akan menghapus level dan EXP lama secara diam-diam. Pilih <strong>Gabungkan</strong> untuk menyatukan data, atau <strong>Ganti Semua</strong> jika memang ingin memakai isi file. API key dan riwayat chat AI tidak ikut diexport.</span>
+          </p>
+        </section>
+
+        <footer class="app-footer">
+          <span>LEVELUP <b>//</b> REAL-LIFE SKILL TRACKER</span>
+          <span>Dibuat untuk progres kecil yang konsisten.</span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===== AI COACH DRAWER ===== -->
+  <div class="ai-scrim" id="aiScrim" hidden></div>
+  <aside class="ai-drawer" id="aiDrawer" aria-labelledby="aiTitle" aria-hidden="true">
+    <header class="ai-head">
+      <div class="ai-brand">
+        <span class="ai-mark"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg></span>
+        <div>
+          <span class="ai-kicker">LEVELUP // AI COACH</span>
+          <h2 id="aiTitle">Catat lewat Chat</h2>
+        </div>
+      </div>
+      <div class="ai-head-actions">
+        <button class="icon-btn" id="aiSettingsBtn" type="button" aria-label="Pengaturan AI">
+          <svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg>
+        </button>
+        <button class="icon-btn" id="aiClearBtn" type="button" aria-label="Hapus riwayat chat">
+          <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
+        </button>
+        <button class="icon-btn" id="aiCloseBtn" type="button" aria-label="Tutup AI Coach">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="ai-status" id="aiStatus"></div>
+
+    <div class="ai-messages" id="aiMessages" aria-live="polite"></div>
+
+    <div class="ai-compose">
+      <form id="aiForm">
+        <label class="sr-only" for="aiInput">Tulis aktivitas untuk AI Coach</label>
+        <textarea class="ai-input" id="aiInput" rows="2" maxlength="1200" placeholder="Contoh: Hari ini lari pagi 5 km, beri 18 EXP. Menulis diary 2 halaman, tentukan EXP-nya."></textarea>
+        <div class="ai-compose-row">
+          <span class="ai-hint">Enter kirim · Shift+Enter baris baru</span>
+          <button class="btn btn-primary ai-send" id="aiSend" type="submit">
+            <span>Kirim</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-send"></use></svg>
+          </button>
+        </div>
+      </form>
+      <p class="ai-privacy">Aktivitas dan daftar skill dikirim ke Gemini. Data tetap tersimpan lokal.</p>
+    </div>
+  </aside>
+
+  <!-- ===== ADD / EDIT SKILL MODAL ===== -->
+  <dialog class="modal" id="skillDialog" aria-labelledby="skillDialogTitle">
+    <form class="modal-form" id="skillForm" novalidate>
+      <div class="modal-head">
+        <div>
+          <div class="section-kicker"><span>+</span> // NEW QUEST</div>
+          <h2 id="skillDialogTitle">Temukan Skill Baru</h2>
+          <p id="skillDialogSub">Pilih kemampuan yang ingin kamu tingkatkan di dunia nyata.</p>
+        </div>
+        <button class="icon-btn modal-close" type="button" data-close aria-label="Tutup dialog">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="field">
+          <div class="field-label-row">
+            <label for="skillName">Nama Skill</label>
+            <span class="char-count" id="nameCount">0 / 32</span>
+          </div>
+          <input class="text-input" id="skillName" type="text" maxlength="32" placeholder="Contoh: Public Speaking" autocomplete="off" aria-describedby="nameError">
+          <p class="field-error" id="nameError" role="alert"></p>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="skillCategory">Kategori</label>
+            <div class="select-box wide">
+              <select id="skillCategory">
+                <option value="Disiplin">Disiplin</option>
+                <option value="Kognitif" selected>Kognitif</option>
+                <option value="Fisik">Fisik</option>
+                <option value="Kreativitas">Kreativitas</option>
+                <option value="Sosial">Sosial</option>
+                <option value="Karier">Karier</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+              <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label">Warna Aksen</span>
+            <div class="color-picker" id="colorPicker" role="group" aria-label="Pilih warna aksen"></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Ikon Skill</span>
+          <div class="icon-picker" id="iconPicker" role="group" aria-label="Pilih ikon skill"></div>
+        </div>
+
+        <div class="modal-note" id="skillFormNote">
+          <span class="modal-note-icon"><svg class="icon" aria-hidden="true"><use href="#i-bolt"></use></svg></span>
+          <p>Skill baru selalu dimulai dari <strong>Level 1</strong> dengan <strong>0 EXP</strong>. Kebutuhan naik level mengikuti rumus <strong>N × 9</strong>.</p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-ghost" type="button" data-close>Batal</button>
+        <button class="btn btn-primary" type="submit" id="skillSubmit">
+          <span>Mulai dari Level 1</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== ADD EXP MODAL ===== -->
+  <dialog class="modal" id="expDialog" aria-labelledby="expDialogTitle">
+    <form class="modal-form" id="expForm" novalidate>
+      <div class="modal-head">
+        <div>
+          <div class="section-kicker"><span>+</span> // LOG ACTIVITY</div>
+          <h2 id="expDialogTitle">Catat EXP</h2>
+          <p>Berapa EXP yang kamu dapatkan dari aktivitas nyata?</p>
+        </div>
+        <button class="icon-btn modal-close" type="button" data-close aria-label="Tutup dialog">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="exp-skill" id="expSkillSummary">
+          <div class="skill-icon exp-icon" id="expSkillIcon"></div>
+          <div class="exp-skill-copy">
+            <span class="exp-skill-kicker">TARGET SKILL</span>
+            <h3 id="expSkillName" data-user-text>—</h3>
+            <span id="expSkillLevel">LVL 1</span>
+          </div>
+          <div class="exp-skill-progress">
+            <span id="expSkillExp">0 / 9 EXP</span>
+            <div class="mini-track"><span id="expSkillBar"></span></div>
+          </div>
+        </div>
+
+        <div class="exp-rule">
+          <span class="live-label"><span class="status-dot"></span> LEVEL UP RULE</span>
+          <span>Naik ke level berikutnya: <strong id="expNeedText">9 EXP</strong></span>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label for="expAmount">Jumlah EXP</label>
+            <span class="char-count">maks. 1.000.000</span>
+          </div>
+          <div class="exp-quick" id="expQuick"></div>
+          <div class="exp-input-wrap">
+            <input class="text-input exp-input" id="expAmount" type="number" min="1" max="1000000" step="1" inputmode="numeric" placeholder="0" aria-describedby="expError">
+            <span>EXP</span>
+          </div>
+          <p class="field-error" id="expError" role="alert"></p>
+        </div>
+
+        <div class="exp-preview" id="expPreview" aria-live="polite">
+          <div class="preview-empty">
+            <svg class="icon" aria-hidden="true"><use href="#i-bolt"></use></svg>
+            Masukkan jumlah EXP untuk melihat hasilnya.
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-ghost" type="button" data-close>Batal</button>
+        <button class="btn btn-primary" type="submit" id="expSubmit" disabled>
+          <span>Tambahkan EXP</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-bolt"></use></svg>
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== CONFIRM MODAL ===== -->
+  <dialog class="modal modal-small" id="confirmDialog" aria-labelledby="confirmTitle">
+    <div class="confirm-body">
+      <span class="confirm-icon" id="confirmIcon"><svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg></span>
+      <h2 id="confirmTitle">Hapus skill?</h2>
+      <p id="confirmMessage">Tindakan ini tidak bisa dibatalkan.</p>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" type="button" data-close>Batal</button>
+        <button class="btn btn-danger" type="button" id="confirmAction">Hapus</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ===== IMPORT PREVIEW MODAL ===== -->
+  <dialog class="modal" id="importDialog" aria-labelledby="importTitle">
+    <div class="modal-head">
+      <div>
+        <div class="section-kicker"><span>⇧</span> // IMPORT DATA</div>
+        <h2 id="importTitle">Tinjau File Import</h2>
+        <p id="importSub">Periksa isi file sebelum menyentuh data yang sekarang.</p>
+      </div>
+      <button class="icon-btn modal-close" type="button" data-close aria-label="Tutup dialog">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="import-file">
+        <span class="import-file-icon"><svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg></span>
+        <div>
+          <strong id="importFileName">backup.json</strong>
+          <span id="importFileMeta">—</span>
+        </div>
+      </div>
+
+      <div class="import-summary" id="importSummary"></div>
+
+      <div class="field">
+        <span class="field-label">Skill di dalam file</span>
+        <div class="import-list" id="importList"></div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Cara memasukkan data</span>
+        <div class="import-mode" id="importModeGroup" role="radiogroup" aria-label="Cara import">
+          <label class="import-option">
+            <input type="radio" name="importMode" value="merge" checked>
+            <span class="import-option-body">
+              <strong>Gabungkan</strong>
+              <small>Data lama tetap ada. Duplikat memakai progres tertinggi.</small>
+            </span>
+          </label>
+          <label class="import-option">
+            <input type="radio" name="importMode" value="replace">
+            <span class="import-option-body">
+              <strong>Ganti Semua</strong>
+              <small>Semua data saat ini digantikan isi file.</small>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div class="import-warning" id="importWarning">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+        <p>Data saat ini akan dibackup otomatis sebelum import. EXP tidak dijumlahkan; progres tertinggi yang dipakai.</p>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" type="button" data-close>Batal</button>
+      <button class="btn btn-primary" type="button" id="importConfirm">
+        <span>Gabungkan Data</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+      </button>
+    </div>
+  </dialog>
+
+  <!-- ===== AI SETTINGS MODAL ===== -->
+  <dialog class="modal" id="aiSettingsDialog" aria-labelledby="aiSettingsTitle">
+    <form class="modal-form" id="aiSettingsForm" novalidate>
+      <div class="modal-head">
+        <div>
+          <div class="section-kicker"><span>✦</span> // AI COACH</div>
+          <h2 id="aiSettingsTitle">Pengaturan AI</h2>
+          <p>Hubungkan Gemini agar cerita aktivitasmu bisa berubah menjadi EXP.</p>
+        </div>
+        <button class="icon-btn modal-close" type="button" data-close aria-label="Tutup dialog">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="field">
+          <div class="field-label-row">
+            <label for="aiApiKey">API Key Gemini</label>
+            <span class="char-count" id="aiKeyStatus">Belum disimpan</span>
+          </div>
+          <div class="key-input-wrap">
+            <input class="text-input" id="aiApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza..." maxlength="200">
+            <button class="icon-btn key-toggle" id="aiKeyToggle" type="button" aria-label="Tampilkan API key" aria-pressed="false">
+              <svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>
+            </button>
+          </div>
+          <p class="field-hint">Key disimpan hanya di browser ini dan tidak ikut Export Data. Dapatkan key di <a class="inline-link" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>.</p>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label for="aiModel">Model Gemini</label>
+            <button class="field-action" id="aiModelFetch" type="button">Muat daftar</button>
+          </div>
+          <input class="text-input" id="aiModel" type="text" list="aiModelList" autocomplete="off" spellcheck="false" placeholder="gemini-3.5-flash-lite" maxlength="80">
+          <datalist id="aiModelList">
+            <option value="gemini-3.5-flash-lite"></option>
+            <option value="gemini-3.5-flash"></option>
+            <option value="gemini-3-pro-preview"></option>
+            <option value="gemini-2.5-flash"></option>
+            <option value="gemini-2.5-flash-lite"></option>
+          </datalist>
+          <p class="field-hint">Klik <strong>Muat daftar</strong> untuk mengambil model yang tersedia untuk key-mu, lalu pilih salah satunya.</p>
+        </div>
+
+        <div class="field">
+          <label for="aiRubric">Pedoman EXP</label>
+          <textarea class="text-area" id="aiRubric" rows="5" maxlength="800"></textarea>
+          <p class="field-hint">Dipakai AI saat kamu tidak menyebut jumlah EXP secara spesifik.</p>
+        </div>
+
+        <div class="modal-note ai-modal-note">
+          <span class="modal-note-icon"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg></span>
+          <p><strong>Mode pratinjau aktif.</strong> AI hanya mengusulkan EXP, perubahan detail, atau hapus skill. Tidak ada perubahan sampai kamu menekan tombol Terapkan atau Hapus Skill.</p>
+        </div>
+      </div>
+
+      <div class="modal-footer ai-settings-footer">
+        <button class="btn btn-danger-ghost" id="aiKeyDelete" type="button">Hapus Key</button>
+        <span class="ai-footer-spacer"></span>
+        <button class="btn btn-ghost" type="button" data-close>Batal</button>
+        <button class="btn btn-primary" type="submit">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== LEVEL UP ===== -->
+  <dialog class="levelup-dialog" id="levelUpDialog" aria-labelledby="levelUpTitle">
+    <div class="levelup-confetti" id="confetti" aria-hidden="true"></div>
+    <div class="levelup-rings" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
+    <div class="levelup-content">
+      <div class="levelup-kicker"><span></span> ACHIEVEMENT UNLOCKED <span></span></div>
+      <div class="levelup-icon" id="levelUpIcon"></div>
+      <h2 id="levelUpTitle">LEVEL UP</h2>
+      <p class="levelup-skill" id="levelUpSkill" data-user-text>Skill</p>
+      <div class="levelup-levels">
+        <span id="levelUpFrom">LVL 1</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+        <span class="to" id="levelUpTo">LVL 2</span>
+      </div>
+      <div class="levelup-title" id="levelUpTitleWrap" hidden>
+        <span class="levelup-title-kicker">GELAR ADVENTURER BARU</span>
+        <strong class="levelup-title-name" id="levelUpTitleName">Pathfinder</strong>
+        <span class="levelup-title-note" id="levelUpTitleNote"></span>
+      </div>
+      <p class="levelup-extra" id="levelUpExtra"></p>
+      <button class="btn btn-primary" type="button" id="levelUpClose">
+        Lanjutkan Perjalanan
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+      </button>
+    </div>
+  </dialog>
+
+  <div class="toast-stack" id="toastStack" role="status" aria-live="polite"></div>
+
+  <!-- ===== MOBILE NAV ===== -->
+  <nav class="mobile-nav" aria-label="Navigasi mobile">
+    <a class="mobile-nav-link is-active" href="#overview" data-nav="overview">
+      <svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>
+      <span>Home</span>
+    </a>
+    <a class="mobile-nav-link" href="#skills" data-nav="skills">
+      <svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg>
+      <span>Skills</span>
+    </a>
+    <button class="mobile-nav-add" type="button" data-action="add-skill" aria-label="Tambah skill baru">
+      <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+    </button>
+    <a class="mobile-nav-link" href="#activity" data-nav="activity">
+      <svg class="icon" aria-hidden="true"><use href="#i-pulse"></use></svg>
+      <span>Quest</span>
+    </a>
+    <button class="mobile-nav-link" type="button" data-action="focus-search">
+      <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+      <span>Cari</span>
+    </button>
+  </nav>
+</body>
+</html>
