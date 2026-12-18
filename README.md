@@ -57,6 +57,7 @@ Lalu buka http://127.0.0.1:4173. Tetap gunakan `http://`, jangan membuka `index.
 - **Overflow EXP** otomatis dibawa ke level berikutnya, termasuk multi-level dalam satu input.
 - **Progress bar** per skill, rank keseluruhan, statistik, target terdekat, dan quest log.
 - **Statistik EXP**: grafik batang per skill dengan rentang **Hari** (14 hari), **Minggu** (12 minggu), atau **Bulan** (12 bulan), lengkap dengan total, rata-rata, dan puncak EXP.
+- **Kalender EXP**: catatan EXP per tanggal dan skill dalam tampilan bulanan; klik tanggal untuk melihat rincian skill, waktu, sumber, dan total EXP hari itu.
 - **Edit dan hapus** skill lewat menu kartu.
 - **Level-up animation** dengan confetti dan ringkasan overflow.
 - **localStorage** menyimpan skill, level, EXP, dan riwayat.
@@ -218,6 +219,18 @@ Antarmuka sekarang bisa dipakai dalam **Bahasa Indonesia** atau **English**, dan
 - Mengganti bahasa **tidak menulis ulang** `levelup.realLife.v1`. Level, EXP, riwayat, backup, API key, dan chat tetap utuh.
 - Teks Indonesia tetap menjadi sumber utama di markup dan kode. `i18n.js` menyediakan kamus English, aturan untuk teks dinamis, dan pemulihan saat kembali ke Indonesia.
 - Tanpa dependency baru; tetap satu halaman statis yang bisa dijalankan dengan server lokal.
+
+## Versi 4.7.0 — Kalender EXP
+
+Bagian baru **Kalender EXP** (sidebar → **Kalender**) menampilkan catatan EXP per tanggal dalam bentuk kalender bulanan, langsung dari riwayat aktivitas yang tersimpan.
+
+- Setiap tanggal menampilkan total EXP hari itu dan titik warna skill yang menyumbang EXP.
+- Klik tanggal untuk melihat rincian: ikon dan nama skill, jam lokal, sumber (**Manual** atau **AI Coach**), catatan (sebagai tooltip), dan jumlah EXP tiap entri.
+- Navigasi bulan dengan tombol sebelumnya/berikutnya atau kembali ke hari ini. Minggu dimulai hari Senin, mengikuti format tanggal bahasa aktif (ID/EN).
+- Ringkasan bulan menampilkan **Total**, **Hari aktif**, dan **Rata-rata per hari aktif**.
+- EXP manual dan AI Coach sama-sama tercatat; entri pembuatan skill tanpa EXP tidak dihitung.
+- Kalender mengikuti batas riwayat **200 entri terakhir** dan tidak mengubah skema maupun key `localStorage`.
+- Tidak ada fitur lama yang berubah: statistik, AI Coach, export/import, backup, dan pencatatan EXP manual tetap berjalan seperti sebelumnya.
 
 ## Versi 4.6.1 — Perbaikan tata letak sumbu grafik
 

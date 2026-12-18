@@ -150,6 +150,18 @@ const EN_TEXT = {
     'Log your first activity to start filling the chart.',
   'Tidak ada EXP untuk skill ini di rentang ini.': 'No EXP for this skill in this range.',
 
+  /* ---------- calendar ---------- */
+  'Kalender': 'Calendar',
+  'Kalender EXP': 'EXP Calendar',
+  'Lihat catatan EXP per tanggal dan skill.': 'See EXP logs by date and skill.',
+  'Navigasi bulan kalender': 'Calendar month navigation',
+  'Bulan sebelumnya': 'Previous month',
+  'Bulan berikutnya': 'Next month',
+  'Hari Ini': 'Today',
+  'Kalender EXP bulanan': 'Monthly EXP calendar',
+  'Kalender dihitung dari riwayat aktivitas tersimpan (maksimal 200 entri terakhir).':
+    'The calendar is built from saved activity history (up to the latest 200 entries).',
+
   /* ---------- AI drawer ---------- */
   'Catat lewat Chat': 'Log by Chat',
   'Pengaturan AI': 'AI settings',

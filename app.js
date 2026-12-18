@@ -7,7 +7,7 @@
 
 const STORAGE_KEY = 'levelup.realLife.v1';
 const BACKUP_KEY = 'levelup.realLife.backup.v1';
-const APP_VERSION = '4.6.1';
+const APP_VERSION = '4.7.0';
 const MAX_IMPORT_BYTES = 8 * 1024 * 1024;
 const MAX_EXP_ADD = 1000000;
 const MAX_HISTORY = 200;
@@ -199,7 +199,10 @@ const ui = {
   highlightId: null,
   pendingImport: null,
   chartSkillId: null,
-  chartRange: 'day'
+  chartRange: 'day',
+  calendarYear: null,
+  calendarMonth: null,
+  calendarSelected: null
 };
 
 const boot = {
@@ -969,6 +972,15 @@ function cacheDom() {
   el.chartSummary = document.getElementById('chartSummary');
   el.chartStage = document.getElementById('chartStage');
 
+  el.calendarPrev = document.getElementById('calendarPrev');
+  el.calendarNext = document.getElementById('calendarNext');
+  el.calendarToday = document.getElementById('calendarToday');
+  el.calendarMonthLabel = document.getElementById('calendarMonthLabel');
+  el.calendarSummary = document.getElementById('calendarSummary');
+  el.calendarWeekdays = document.getElementById('calendarWeekdays');
+  el.calendarGrid = document.getElementById('calendarGrid');
+  el.calendarDetail = document.getElementById('calendarDetail');
+
   el.aiTrigger = document.getElementById('aiTrigger');
   el.aiDrawer = document.getElementById('aiDrawer');
   el.aiScrim = document.getElementById('aiScrim');
@@ -1047,6 +1059,7 @@ function renderAll() {
   renderNavCounts();
   renderDataPanel();
   renderStatistics();
+  renderCalendar();
   renderAiChat();
   renderAiStatus();
 }
@@ -1902,6 +1915,404 @@ function renderStatistics() {
 
   fitChartTicks();
   window.setTimeout(fitChartTicks, 0);
+}
+
+/* =========================================================
+   CALENDAR — EXP LOG BY DATE
+   ========================================================= */
+
+function localDateKey(date) {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+}
+
+function dateFromKey(key) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(key || ''));
+  if (!match) return null;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  const date = new Date(year, month, day);
+
+  if (
+    Number.isNaN(date.getTime()) ||
+    date.getFullYear() !== year ||
+    date.getMonth() !== month ||
+    date.getDate() !== day
+  ) {
+    return null;
+  }
+
+  return date;
+}
+
+function calendarFormatDate(options, date) {
+  return new Intl.DateTimeFormat(L10N.locale(), options).format(date).replace(/\./g, '');
+}
+
+function calendarCompactExp(value) {
+  if (value < 10000) return formatNumber(value);
+  try {
+    return new Intl.NumberFormat(L10N.locale(), {
+      notation: 'compact',
+      maximumFractionDigits: 1
+    }).format(value);
+  } catch (error) {
+    return formatNumber(value);
+  }
+}
+
+function collectCalendarDays() {
+  const days = new Map();
+
+  state.history.forEach((entry) => {
+    if (!entry || entry.type !== 'exp') return;
+    const amount = Number(entry.amount);
+    if (!Number.isFinite(amount) || amount <= 0) return;
+
+    const timestamp = Number(entry.at);
+    if (!Number.isFinite(timestamp)) return;
+    const date = new Date(timestamp);
+    if (Number.isNaN(date.getTime())) return;
+
+    const key = localDateKey(date);
+    let day = days.get(key);
+
+    if (!day) {
+      day = { key, total: 0, entries: [], skills: new Map() };
+      days.set(key, day);
+    }
+
+    day.total += amount;
+    day.entries.push(entry);
+
+    let skill = day.skills.get(entry.skillId);
+    if (!skill) {
+      skill = { id: entry.skillId, color: entry.color, amount: 0 };
+      day.skills.set(entry.skillId, skill);
+    }
+    skill.amount += amount;
+  });
+
+  days.forEach((day) => {
+    day.entries.sort((a, b) => Number(b.at) - Number(a.at));
+  });
+
+  return days;
+}
+
+function ensureCalendarView() {
+  const today = new Date();
+
+  if (!Number.isInteger(ui.calendarYear) || !Number.isInteger(ui.calendarMonth)) {
+    ui.calendarYear = today.getFullYear();
+    ui.calendarMonth = today.getMonth();
+  }
+
+  const anchor = new Date(ui.calendarYear, ui.calendarMonth, 1);
+  ui.calendarYear = anchor.getFullYear();
+  ui.calendarMonth = anchor.getMonth();
+
+  if (ui.calendarSelected && !dateFromKey(ui.calendarSelected)) {
+    ui.calendarSelected = null;
+  }
+
+  if (!ui.calendarSelected) {
+    const viewingToday = ui.calendarYear === today.getFullYear() && ui.calendarMonth === today.getMonth();
+    if (viewingToday) ui.calendarSelected = localDateKey(today);
+  }
+}
+
+function latestCalendarActiveKey(year, month, days) {
+  const prefix = `${year}-${pad2(month + 1)}-`;
+  let latest = null;
+
+  days.forEach((day, key) => {
+    if (!key.startsWith(prefix) || !(day.total > 0)) return;
+    if (!latest || key > latest) latest = key;
+  });
+
+  return latest;
+}
+
+function renderCalendar(daysOverride = null) {
+  if (
+    !el.calendarGrid ||
+    !el.calendarSummary ||
+    !el.calendarWeekdays ||
+    !el.calendarDetail ||
+    !el.calendarMonthLabel
+  ) {
+    return;
+  }
+
+  ensureCalendarView();
+
+  const today = new Date();
+  const todayKey = localDateKey(today);
+  const days = daysOverride || collectCalendarDays();
+  const monthAnchor = new Date(ui.calendarYear, ui.calendarMonth, 1);
+  const monthLabel = calendarFormatDate({ month: 'long', year: 'numeric' }, monthAnchor);
+  const en = isEnglish();
+
+  el.calendarMonthLabel.textContent = monthLabel;
+
+  const weekdayLabels = [];
+  for (let index = 0; index < 7; index += 1) {
+    const reference = new Date(2024, 0, 1 + index);
+    weekdayLabels.push(`<span>${escapeHtml(calendarFormatDate({ weekday: 'short' }, reference))}</span>`);
+  }
+  el.calendarWeekdays.innerHTML = weekdayLabels.join('');
+
+  const firstOffset = (monthAnchor.getDay() + 6) % 7;
+  const daysInMonth = new Date(ui.calendarYear, ui.calendarMonth + 1, 0).getDate();
+  const totalCells = Math.ceil((firstOffset + daysInMonth) / 7) * 7;
+  const gridStart = new Date(ui.calendarYear, ui.calendarMonth, 1 - firstOffset);
+
+  let monthTotal = 0;
+  let activeDays = 0;
+  const cells = [];
+
+  for (let index = 0; index < totalCells; index += 1) {
+    const date = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + index);
+    const key = localDateKey(date);
+    const inMonth = date.getFullYear() === ui.calendarYear && date.getMonth() === ui.calendarMonth;
+    const day = days.get(key);
+    const total = day ? day.total : 0;
+
+    if (inMonth) {
+      monthTotal += total;
+      if (total > 0) activeDays += 1;
+    }
+
+    const selected = ui.calendarSelected === key;
+    const isToday = key === todayKey;
+    const skillCount = day ? day.skills.size : 0;
+    const dateLabel = calendarFormatDate({
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    }, date);
+    const totalLabel = `${total > 0 ? '+' : ''}${formatNumber(total)} EXP`;
+    const ariaLabel = en
+      ? (total > 0
+        ? `${dateLabel}: ${totalLabel} from ${skillCount} ${skillCount === 1 ? 'skill' : 'skills'}`
+        : `${dateLabel}: no EXP`)
+      : (total > 0
+        ? `${dateLabel}: ${totalLabel} dari ${formatNumber(skillCount)} skill`
+        : `${dateLabel}: tidak ada EXP`);
+
+    let dotsMarkup = '';
+    if (day && day.skills.size > 0) {
+      const skills = Array.from(day.skills.values()).sort((a, b) => b.amount - a.amount);
+      const shown = skills.slice(0, 4);
+      const extra = skills.length - shown.length;
+      dotsMarkup = shown
+        .map((skill) => `<i class="calendar-dot" style="--dot:${colorValue(skill.color)}"></i>`)
+        .join('') + (extra > 0 ? `<b class="calendar-dot-more">+${formatNumber(extra)}</b>` : '');
+    }
+
+    const classes = ['calendar-day'];
+    if (!inMonth) classes.push('is-outside');
+    if (selected) classes.push('is-selected');
+    if (isToday) classes.push('is-today');
+    if (total > 0) classes.push('has-exp');
+
+    cells.push(`
+      <button class="${classes.join(' ')}" type="button" data-calendar-date="${key}" aria-pressed="${selected}"${isToday ? ' aria-current="date"' : ''} aria-label="${escapeHtml(ariaLabel)}" title="${escapeHtml(ariaLabel)}">
+        <span class="calendar-day-num">${date.getDate()}</span>
+        <span class="calendar-day-total${total > 0 ? '' : ' is-empty'}" aria-hidden="true">${total > 0 ? `+${escapeHtml(calendarCompactExp(total))}` : '·'}</span>
+        <span class="calendar-day-dots" aria-hidden="true">${dotsMarkup}</span>
+      </button>
+    `);
+  }
+
+  el.calendarGrid.innerHTML = cells.join('');
+
+  const average = activeDays > 0 ? monthTotal / activeDays : 0;
+  const averageText = new Intl.NumberFormat(L10N.locale(), { maximumFractionDigits: 1 }).format(average);
+
+  el.calendarSummary.innerHTML = `
+    <div class="chart-stat">
+      <span class="chart-stat-label">Total</span>
+      <strong class="chart-stat-value">${monthTotal > 0 ? `+${formatNumber(monthTotal)} EXP` : '0 EXP'}</strong>
+      <span class="chart-stat-hint">${escapeHtml(monthLabel)}</span>
+    </div>
+    <div class="chart-stat">
+      <span class="chart-stat-label">${en ? 'Active days' : 'Hari aktif'}</span>
+      <strong class="chart-stat-value">${formatNumber(activeDays)}</strong>
+      <span class="chart-stat-hint">${en ? 'days with EXP' : 'hari dengan EXP'}</span>
+    </div>
+    <div class="chart-stat">
+      <span class="chart-stat-label">${en ? 'Average' : 'Rata-rata'}</span>
+      <strong class="chart-stat-value">${averageText} EXP</strong>
+      <span class="chart-stat-hint">${en ? 'per active day' : 'per hari aktif'}</span>
+    </div>
+  `;
+
+  renderCalendarDetail(days);
+}
+
+function renderCalendarDetail(days) {
+  if (!el.calendarDetail) return;
+
+  const en = isEnglish();
+  const monthPrefix = `${ui.calendarYear}-${pad2(ui.calendarMonth + 1)}-`;
+  let monthHasExp = false;
+
+  days.forEach((day, key) => {
+    if (key.startsWith(monthPrefix) && day.total > 0) monthHasExp = true;
+  });
+
+  const selectedDate = dateFromKey(ui.calendarSelected);
+
+  if (!selectedDate) {
+    el.calendarDetail.innerHTML = `
+      <div class="calendar-detail-head">
+        <span class="calendar-detail-kicker">${en ? 'EXP BY DATE' : 'EXP PER TANGGAL'}</span>
+        <div class="calendar-detail-title-row">
+          <h3 class="calendar-detail-title">${en ? 'Date details' : 'Rincian tanggal'}</h3>
+        </div>
+      </div>
+      <div class="calendar-empty">
+        ${iconMarkup('calendar')}
+        <strong>${en
+          ? (monthHasExp ? 'Pick a date' : 'No EXP in this month yet')
+          : (monthHasExp ? 'Pilih tanggal' : 'Belum ada EXP di bulan ini')}</strong>
+        <p>${en
+          ? (monthHasExp
+            ? 'Pick a date on the calendar to see its details.'
+            : 'Pick another date or add EXP to start filling the calendar.')
+          : (monthHasExp
+            ? 'Pilih tanggal di kalender untuk melihat rinciannya.'
+            : 'Pilih tanggal lain atau tambahkan EXP untuk mulai mengisi kalender.')}</p>
+      </div>
+    `;
+    return;
+  }
+
+  const dateLabel = calendarFormatDate({
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  }, selectedDate);
+  const day = days.get(ui.calendarSelected);
+  const total = day ? day.total : 0;
+  const header = `
+    <div class="calendar-detail-head">
+      <span class="calendar-detail-kicker">${en ? 'EXP BY DATE' : 'EXP PER TANGGAL'}</span>
+      <div class="calendar-detail-title-row">
+        <h3 class="calendar-detail-title">${escapeHtml(dateLabel)}</h3>
+        <span class="calendar-detail-total${total > 0 ? '' : ' is-zero'}">${total > 0 ? `+${formatNumber(total)} EXP` : '0 EXP'}</span>
+      </div>
+    </div>
+  `;
+
+  if (!day || day.entries.length === 0) {
+    el.calendarDetail.innerHTML = header + `
+      <div class="calendar-empty">
+        ${iconMarkup('calendar')}
+        <strong>${en ? 'No EXP on this date yet' : 'Belum ada EXP pada tanggal ini'}</strong>
+        <p>${en
+          ? 'Log EXP from a skill card or AI Coach, then the details appear here.'
+          : 'Catat EXP lewat kartu skill atau AI Coach, lalu rinciannya muncul di sini.'}</p>
+      </div>
+    `;
+    return;
+  }
+
+  const timeFormatter = new Intl.DateTimeFormat(L10N.locale(), {
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+
+  const entries = day.entries.map((entry) => {
+    const at = new Date(Number(entry.at));
+    const timeLabel = Number.isNaN(at.getTime()) ? '—' : timeFormatter.format(at);
+    const amount = Number(entry.amount) || 0;
+    const isAi = entry.source === 'ai';
+    const sourceLabel = isAi ? 'AI Coach' : 'Manual';
+    const skillName = entry.skillName || (getSkill(entry.skillId) || {}).name || '—';
+    const title = entry.note || skillName;
+
+    return `
+      <div class="calendar-entry" style="${colorStyle(entry.color)}" title="${escapeHtml(title)}">
+        <span class="calendar-entry-icon">${iconMarkup(entry.icon)}</span>
+        <div class="calendar-entry-copy">
+          <strong data-user-text>${escapeHtml(skillName)}</strong>
+          <span class="calendar-entry-meta">
+            <span>${escapeHtml(timeLabel)}</span>
+            <i>·</i>
+            <span class="calendar-entry-source${isAi ? ' is-ai' : ''}">${sourceLabel}</span>
+          </span>
+        </div>
+        <strong class="calendar-entry-amount">+${formatNumber(amount)} EXP</strong>
+      </div>
+    `;
+  }).join('');
+
+  el.calendarDetail.innerHTML = header + `<div class="calendar-entry-list">${entries}</div>`;
+}
+
+function selectCalendarDate(key) {
+  const date = dateFromKey(key);
+  if (!date) return;
+
+  const year = date.getFullYear();
+  const month = date.getMonth();
+  const viewChanged = year !== ui.calendarYear || month !== ui.calendarMonth;
+
+  ui.calendarSelected = key;
+
+  if (viewChanged) {
+    ui.calendarYear = year;
+    ui.calendarMonth = month;
+    renderCalendar();
+    return;
+  }
+
+  if (el.calendarGrid) {
+    el.calendarGrid.querySelectorAll('[data-calendar-date]').forEach((button) => {
+      const selected = button.dataset.calendarDate === key;
+      button.classList.toggle('is-selected', selected);
+      button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+  }
+
+  renderCalendarDetail(collectCalendarDays());
+}
+
+function navigateCalendarMonth(delta) {
+  ensureCalendarView();
+
+  const base = new Date(ui.calendarYear, ui.calendarMonth + delta, 1);
+  const year = base.getFullYear();
+  const month = base.getMonth();
+  const today = new Date();
+  const days = collectCalendarDays();
+  const latest = latestCalendarActiveKey(year, month, days);
+
+  ui.calendarYear = year;
+  ui.calendarMonth = month;
+  if (latest) {
+    ui.calendarSelected = latest;
+  } else if (year === today.getFullYear() && month === today.getMonth()) {
+    ui.calendarSelected = localDateKey(today);
+  } else {
+    ui.calendarSelected = null;
+  }
+
+  renderCalendar(days);
+}
+
+function goToCalendarToday() {
+  const today = new Date();
+  ui.calendarYear = today.getFullYear();
+  ui.calendarMonth = today.getMonth();
+  ui.calendarSelected = localDateKey(today);
+  renderCalendar();
 }
 
 /* =========================================================
@@ -3602,6 +4013,26 @@ function bindEvents() {
     });
   }
 
+  if (el.calendarPrev) {
+    el.calendarPrev.addEventListener('click', () => navigateCalendarMonth(-1));
+  }
+
+  if (el.calendarNext) {
+    el.calendarNext.addEventListener('click', () => navigateCalendarMonth(1));
+  }
+
+  if (el.calendarToday) {
+    el.calendarToday.addEventListener('click', goToCalendarToday);
+  }
+
+  if (el.calendarGrid) {
+    el.calendarGrid.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-calendar-date]');
+      if (!button) return;
+      selectCalendarDate(button.dataset.calendarDate);
+    });
+  }
+
   window.addEventListener('resize', fitChartTicks);
 
   el.skillName.addEventListener('input', () => {
@@ -3787,7 +4218,7 @@ function handleKeydown(event) {
 function initNavObserver() {
   if (!('IntersectionObserver' in window)) return;
 
-  const sections = ['overview', 'skills', 'activity', 'statistics']
+  const sections = ['overview', 'skills', 'activity', 'statistics', 'calendar']
     .map((id) => document.getElementById(id))
     .filter(Boolean);
 
