@@ -121,6 +121,35 @@ const EN_TEXT = {
   'Export Data': 'Export Data',
   'Import Data': 'Import Data',
 
+  /* ---------- statistics ---------- */
+  'Statistik': 'Statistics',
+  'Statistik EXP': 'EXP Statistics',
+  'Lihat ritme EXP tiap skill per hari, minggu, atau bulan.':
+    "See each skill's EXP rhythm by day, week, or month.",
+  'Pilih skill': 'Choose skill',
+  'Pilih skill untuk grafik': 'Choose a skill for the chart',
+  'Rentang waktu grafik': 'Chart time range',
+  'Hari': 'Day',
+  'Minggu': 'Week',
+  'Bulan': 'Month',
+  'Grafik dihitung dari riwayat aktivitas tersimpan (maksimal 200 entri terakhir).':
+    'The chart is built from saved activity history (up to the latest 200 entries).',
+  'Rata-rata': 'Average',
+  'Puncak': 'Peak',
+  '14 hari terakhir': 'Last 14 days',
+  '12 minggu terakhir': 'Last 12 weeks',
+  '12 bulan terakhir': 'Last 12 months',
+  'per hari': 'per day',
+  'per minggu': 'per week',
+  'per bulan': 'per month',
+  'Belum ada skill untuk dianalisis': 'No skills to analyze yet',
+  'Tambahkan skill pertamamu untuk mulai melihat grafik EXP.':
+    'Add your first skill to start seeing EXP charts.',
+  'Belum ada EXP untuk skill ini': 'No EXP for this skill yet',
+  'Catat aktivitas pertamamu agar grafik mulai terisi.':
+    'Log your first activity to start filling the chart.',
+  'Tidak ada EXP untuk skill ini di rentang ini.': 'No EXP for this skill in this range.',
+
   /* ---------- AI drawer ---------- */
   'Catat lewat Chat': 'Log by Chat',
   'Pengaturan AI': 'AI settings',

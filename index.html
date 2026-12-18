@@ -215,6 +215,11 @@
           <span class="nav-text">Quest Log</span>
           <span class="nav-count" id="navQuestCount">00</span>
         </a>
+        <a class="nav-link" href="#statistics" data-nav="statistics">
+          <span class="nav-icon"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg></span>
+          <span class="nav-text">Statistik</span>
+          <span class="nav-arrow">05</span>
+        </a>
       </nav>
 
       <div class="side-formula">
@@ -244,7 +249,7 @@
         <svg class="icon player-badge" aria-hidden="true"><use href="#i-database"></use></svg>
       </div>
 
-      <p class="sidebar-version">SYSTEM v4.5.0 <span>//</span> LOCAL MODE</p>
+      <p class="sidebar-version">SYSTEM v4.6.0 <span>//</span> LOCAL MODE</p>
     </aside>
 
     <!-- ===== MAIN ===== -->
@@ -478,10 +483,42 @@
           </aside>
         </div>
 
+        <section class="panel statistics-panel" id="statistics" aria-labelledby="chartTitle">
+          <div class="panel-head stats-head">
+            <div>
+              <div class="section-kicker"><span>05</span> // ANALYTICS</div>
+              <h2 class="panel-title" id="chartTitle">Statistik EXP</h2>
+              <p class="data-sub">Lihat ritme EXP tiap skill per hari, minggu, atau bulan.</p>
+            </div>
+            <span class="panel-icon"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg></span>
+          </div>
+
+          <div class="chart-controls">
+            <label class="select-box chart-skill-box">
+              <span class="sr-only">Pilih skill</span>
+              <select id="chartSkill" aria-label="Pilih skill untuk grafik"></select>
+              <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+            </label>
+            <div class="chart-range" id="chartRange" role="group" aria-label="Rentang waktu grafik">
+              <button type="button" data-chart-range="day" aria-pressed="false">Hari</button>
+              <button type="button" data-chart-range="week" aria-pressed="false">Minggu</button>
+              <button type="button" data-chart-range="month" aria-pressed="false">Bulan</button>
+            </div>
+          </div>
+
+          <div class="chart-summary" id="chartSummary"></div>
+          <div class="chart-stage" id="chartStage"></div>
+
+          <p class="chart-note">
+            <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+            <span>Grafik dihitung dari riwayat aktivitas tersimpan (maksimal 200 entri terakhir).</span>
+          </p>
+        </section>
+
         <section class="panel data-panel" id="data" aria-labelledby="dataTitle">
           <div class="panel-head data-head">
             <div>
-              <div class="section-kicker"><span>05</span> // DATA VAULT</div>
+              <div class="section-kicker"><span>06</span> // DATA VAULT</div>
               <h2 class="panel-title" id="dataTitle">Amankan Datamu</h2>
               <p class="data-sub">Unduh cadangan JSON, impor dari perangkat lain, atau pulihkan backup otomatis. Semua file tetap diproses di browser ini.</p>
             </div>

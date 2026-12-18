@@ -1,6 +1,6 @@
 {
   "name": "levelup-real-life-skill-tracker",
-  "version": "4.5.0",
+  "version": "4.6.0",
   "private": true,
   "type": "module",
   "description": "LevelUp — gamified real-life skill tracker dengan sistem EXP, level, dan localStorage.",

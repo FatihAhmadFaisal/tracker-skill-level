@@ -56,6 +56,7 @@ Lalu buka http://127.0.0.1:4173. Tetap gunakan `http://`, jangan membuka `index.
   - Level 3 → 4 = 27 EXP
 - **Overflow EXP** otomatis dibawa ke level berikutnya, termasuk multi-level dalam satu input.
 - **Progress bar** per skill, rank keseluruhan, statistik, target terdekat, dan quest log.
+- **Statistik EXP**: grafik batang per skill dengan rentang **Hari** (14 hari), **Minggu** (12 minggu), atau **Bulan** (12 bulan), lengkap dengan total, rata-rata, dan puncak EXP.
 - **Edit dan hapus** skill lewat menu kartu.
 - **Level-up animation** dengan confetti dan ringkasan overflow.
 - **localStorage** menyimpan skill, level, EXP, dan riwayat.
@@ -95,6 +96,8 @@ Pilihan bahasa disimpan terpisah di `levelup.lang.v1` (`id` atau `en`). Menggant
 Backup otomatis dari fitur import/restore disimpan terpisah di key `levelup.realLife.backup.v1`, jadi tidak menimpa data utama.
 
 Saat pertama dibuka, aplikasi memuat **4 skill contoh** supaya dashboard langsung bisa dijelajahi. Skill contoh bisa diedit atau dihapus kapan saja.
+
+Riwayat aktivitas menyimpan hingga **200 entri terakhir** agar grafik mingguan dan bulanan punya data yang cukup. Entri paling lama otomatis terbuang saat batas tercapai.
 
 ## Versi 2
 
@@ -215,6 +218,15 @@ Antarmuka sekarang bisa dipakai dalam **Bahasa Indonesia** atau **English**, dan
 - Mengganti bahasa **tidak menulis ulang** `levelup.realLife.v1`. Level, EXP, riwayat, backup, API key, dan chat tetap utuh.
 - Teks Indonesia tetap menjadi sumber utama di markup dan kode. `i18n.js` menyediakan kamus English, aturan untuk teks dinamis, dan pemulihan saat kembali ke Indonesia.
 - Tanpa dependency baru; tetap satu halaman statis yang bisa dijalankan dengan server lokal.
+
+## Versi 4.6 — Statistik EXP per skill
+
+- Bagian baru **Statistik EXP** (sidebar → **Statistik**) menampilkan grafik batang EXP untuk satu skill tertentu.
+- Pilih skill lewat dropdown dan rentang waktu: **Hari** (14 hari terakhir), **Minggu** (12 minggu terakhir, mulai Senin), atau **Bulan** (12 bulan terakhir).
+- Setiap batang adalah total EXP yang tercatat pada periode tersebut. Arahkan kursor atau fokus keyboard ke batang untuk melihat tanggal dan nilai EXP-nya.
+- Ringkasan di atas grafik menampilkan **Total** rentang terpilih, **Rata-rata** per hari/minggu/bulan, dan **Puncak** periode.
+- Batas riwayat aktivitas dinaikkan dari 30 menjadi **200 entri terakhir** supaya grafik mingguan dan bulanan lebih berguna. Skema dan key penyimpanan tidak berubah.
+- Grafik mengikuti bahasa aktif (ID/EN) untuk label dan format tanggal; nama skill tidak diterjemahkan.
 
 ## Versi 4.5 — Ubah detail skill lewat AI
 

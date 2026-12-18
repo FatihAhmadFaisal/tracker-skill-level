@@ -7,10 +7,10 @@
 
 const STORAGE_KEY = 'levelup.realLife.v1';
 const BACKUP_KEY = 'levelup.realLife.backup.v1';
-const APP_VERSION = '4.5.0';
+const APP_VERSION = '4.6.0';
 const MAX_IMPORT_BYTES = 8 * 1024 * 1024;
 const MAX_EXP_ADD = 1000000;
-const MAX_HISTORY = 30;
+const MAX_HISTORY = 200;
 const DAY = 24 * 60 * 60 * 1000;
 
 const AI_SETTINGS_KEY = 'levelup.ai.v1';
@@ -174,6 +174,12 @@ const SORT_LABELS = {
   name: 'Nama A-Z'
 };
 
+const CHART_RANGES = {
+  day: { buckets: 14, windowLabel: '14 hari terakhir', unitLabel: 'per hari' },
+  week: { buckets: 12, windowLabel: '12 minggu terakhir', unitLabel: 'per minggu' },
+  month: { buckets: 12, windowLabel: '12 bulan terakhir', unitLabel: 'per bulan' }
+};
+
 const state = {
   skills: [],
   history: [],
@@ -191,7 +197,9 @@ const ui = {
   selectedColor: 'cyan',
   expSkillId: null,
   highlightId: null,
-  pendingImport: null
+  pendingImport: null,
+  chartSkillId: null,
+  chartRange: 'day'
 };
 
 const boot = {
@@ -955,6 +963,11 @@ function cacheDom() {
   el.importWarning = document.getElementById('importWarning');
   el.importConfirm = document.getElementById('importConfirm');
 
+  el.chartSkill = document.getElementById('chartSkill');
+  el.chartRange = document.getElementById('chartRange');
+  el.chartSummary = document.getElementById('chartSummary');
+  el.chartStage = document.getElementById('chartStage');
+
   el.aiTrigger = document.getElementById('aiTrigger');
   el.aiDrawer = document.getElementById('aiDrawer');
   el.aiScrim = document.getElementById('aiScrim');
@@ -1032,6 +1045,7 @@ function renderAll() {
   renderActivity();
   renderNavCounts();
   renderDataPanel();
+  renderStatistics();
   renderAiChat();
   renderAiStatus();
 }
@@ -1636,6 +1650,221 @@ function renderDataPanel() {
   el.dataBackupInfo.innerHTML = `
     <span class="data-backup-icon">${iconMarkup('clock')}</span>
     <p>Backup otomatis <strong>${formatDateTime(backup.savedAt)}</strong> · ${formatNumber(backup.state.skills.length)} skill · ${escapeHtml(backup.reason || 'sebelum perubahan')}. Klik <strong>Pulihkan Backup</strong> untuk kembali.</p>
+  `;
+}
+
+/* =========================================================
+   STATISTICS — EXP BAR CHART PER SKILL
+   ========================================================= */
+
+function chartStartOfDay(date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+/* Minggu dimulai hari Senin supaya batasnya konsisten. */
+function chartStartOfWeek(date) {
+  const start = chartStartOfDay(date);
+  const offset = (start.getDay() + 6) % 7;
+  start.setDate(start.getDate() - offset);
+  return start;
+}
+
+function chartBucketKey(range, date) {
+  if (range === 'month') {
+    return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}`;
+  }
+
+  const base = range === 'week' ? chartStartOfWeek(date) : chartStartOfDay(date);
+  return `${base.getFullYear()}-${pad2(base.getMonth() + 1)}-${pad2(base.getDate())}`;
+}
+
+function buildChartBuckets(range, now = new Date()) {
+  const config = CHART_RANGES[range] || CHART_RANGES.day;
+  const buckets = [];
+
+  for (let offset = config.buckets - 1; offset >= 0; offset -= 1) {
+    let start;
+    let end;
+
+    if (range === 'month') {
+      start = new Date(now.getFullYear(), now.getMonth() - offset, 1);
+      end = new Date(start.getFullYear(), start.getMonth() + 1, 1);
+    } else if (range === 'week') {
+      const anchor = chartStartOfWeek(now);
+      start = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() - offset * 7);
+      end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7);
+    } else {
+      const anchor = chartStartOfDay(now);
+      start = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() - offset);
+      end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1);
+    }
+
+    buckets.push({ start, end, key: chartBucketKey(range, start), value: 0 });
+  }
+
+  return buckets;
+}
+
+function chartFormatDate(options, date) {
+  return new Intl.DateTimeFormat(L10N.locale(), options).format(date).replace(/\./g, '');
+}
+
+function chartTickLabel(range, bucket) {
+  if (range === 'month') return chartFormatDate({ month: 'short' }, bucket.start);
+  if (range === 'week') return chartFormatDate({ day: 'numeric', month: 'numeric' }, bucket.start);
+  return chartFormatDate({ day: 'numeric' }, bucket.start);
+}
+
+function chartTooltipLabel(range, bucket) {
+  if (range === 'month') return chartFormatDate({ month: 'long', year: 'numeric' }, bucket.start);
+
+  if (range === 'week') {
+    const last = new Date(bucket.end.getTime() - 1);
+    const short = (date) => chartFormatDate({ day: 'numeric', month: 'short' }, date);
+    return `${short(bucket.start)} – ${short(last)}`;
+  }
+
+  return chartFormatDate({ weekday: 'short', day: 'numeric', month: 'short' }, bucket.start);
+}
+
+function renderStatistics() {
+  if (!el.chartSkill || !el.chartRange || !el.chartSummary || !el.chartStage) return;
+
+  const activeRange = CHART_RANGES[ui.chartRange] ? ui.chartRange : 'day';
+  ui.chartRange = activeRange;
+
+  el.chartRange.querySelectorAll('[data-chart-range]').forEach((button) => {
+    const active = button.dataset.chartRange === activeRange;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+
+  const skills = state.skills;
+  let skill = ui.chartSkillId ? getSkill(ui.chartSkillId) : null;
+
+  if (!skill && skills.length > 0) skill = skills[0];
+
+  ui.chartSkillId = skill ? skill.id : null;
+  el.chartSkill.disabled = skills.length === 0;
+
+  if (!skill) {
+    el.chartSkill.innerHTML = '<option value="">—</option>';
+    el.chartSummary.innerHTML = '';
+    el.chartStage.removeAttribute('style');
+    el.chartStage.innerHTML = `
+      <div class="chart-empty">
+        ${iconMarkup('chart')}
+        <strong>Belum ada skill untuk dianalisis</strong>
+        <p>Tambahkan skill pertamamu untuk mulai melihat grafik EXP.</p>
+        <button class="btn btn-primary" type="button" data-action="add-skill">
+          ${iconMarkup('plus')} Skill Baru
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  el.chartSkill.innerHTML = skills.map((entry) => {
+    const selected = entry.id === skill.id ? ' selected' : '';
+    return `<option value="${escapeHtml(entry.id)}"${selected} data-user-text>${escapeHtml(entry.name)}</option>`;
+  }).join('');
+
+  const range = activeRange;
+  const config = CHART_RANGES[range];
+  const buckets = buildChartBuckets(range);
+  const bucketMap = new Map(buckets.map((bucket) => [bucket.key, bucket]));
+  let hasAnyExp = false;
+
+  state.history.forEach((entry) => {
+    if (entry.skillId !== skill.id || entry.type !== 'exp' || entry.amount <= 0) return;
+    hasAnyExp = true;
+
+    const bucket = bucketMap.get(chartBucketKey(range, new Date(entry.at)));
+    if (!bucket) return;
+    bucket.value += entry.amount;
+  });
+
+  const total = buckets.reduce((sum, bucket) => sum + bucket.value, 0);
+  let peak = null;
+
+  buckets.forEach((bucket) => {
+    if (bucket.value <= 0) return;
+    if (!peak || bucket.value >= peak.value) peak = bucket;
+  });
+
+  const max = peak ? peak.value : 0;
+  const averageText = new Intl.NumberFormat(L10N.locale(), { maximumFractionDigits: 1 }).format(total / buckets.length);
+
+  el.chartSummary.innerHTML = `
+    <div class="chart-stat">
+      <span class="chart-stat-label">Total</span>
+      <strong class="chart-stat-value">${total > 0 ? `+${formatNumber(total)}` : '0'} EXP</strong>
+      <span class="chart-stat-hint">${config.windowLabel}</span>
+    </div>
+    <div class="chart-stat">
+      <span class="chart-stat-label">Rata-rata</span>
+      <strong class="chart-stat-value">${averageText} EXP</strong>
+      <span class="chart-stat-hint">${config.unitLabel}</span>
+    </div>
+    <div class="chart-stat">
+      <span class="chart-stat-label">Puncak</span>
+      <strong class="chart-stat-value">${peak ? `+${formatNumber(peak.value)} EXP` : '—'}</strong>
+      <span class="chart-stat-hint">${peak ? escapeHtml(chartTooltipLabel(range, peak)) : '—'}</span>
+    </div>
+  `;
+
+  el.chartStage.style.cssText = colorStyle(skill.color);
+
+  if (!hasAnyExp) {
+    el.chartStage.innerHTML = `
+      <div class="chart-empty">
+        ${iconMarkup('chart')}
+        <strong>Belum ada EXP untuk skill ini</strong>
+        <p>Catat aktivitas pertamamu agar grafik mulai terisi.</p>
+        <button class="btn btn-ghost" type="button" data-action="add-exp" data-id="${escapeHtml(skill.id)}">
+          ${iconMarkup('plus')} Catat EXP
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  const columns = buckets.map((bucket) => {
+    const label = chartTooltipLabel(range, bucket);
+    const valueText = `${bucket.value > 0 ? '+' : ''}${formatNumber(bucket.value)} EXP`;
+    const fill = bucket.value > 0
+      ? `<span class="chart-fill" style="height:${((bucket.value / max) * 100).toFixed(2)}%"></span>`
+      : '<span class="chart-fill is-zero"></span>';
+
+    return `
+      <button class="chart-col" type="button" aria-label="${escapeHtml(`${label}: ${valueText}`)}">
+        ${fill}
+        <span class="chart-tip">
+          <strong>${escapeHtml(label)}</strong>
+          <span>${escapeHtml(valueText)}</span>
+        </span>
+      </button>
+    `;
+  }).join('');
+
+  const ticks = buckets
+    .map((bucket) => `<span>${escapeHtml(chartTickLabel(range, bucket))}</span>`)
+    .join('');
+
+  const topLabel = max > 0 ? formatNumber(max) : '0';
+  const midLabel = max > 0 ? formatNumber(Math.round(max / 2)) : '';
+
+  el.chartStage.innerHTML = `
+    ${total === 0 ? '<p class="chart-alert">Tidak ada EXP untuk skill ini di rentang ini.</p>' : ''}
+    <div class="chart-wrap" style="--chart-cols:${buckets.length}">
+      <div class="chart-y" aria-hidden="true">
+        <span>${topLabel}</span>
+        <span>${midLabel}</span>
+        <span>0</span>
+      </div>
+      <div class="chart-plot">${columns}</div>
+      <div class="chart-x" aria-hidden="true">${ticks}</div>
+    </div>
   `;
 }
 
@@ -3319,6 +3548,24 @@ function bindEvents() {
     renderSkills();
   });
 
+  if (el.chartSkill) {
+    el.chartSkill.addEventListener('change', () => {
+      ui.chartSkillId = el.chartSkill.value;
+      renderStatistics();
+    });
+  }
+
+  if (el.chartRange) {
+    el.chartRange.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-chart-range]');
+      if (!button) return;
+      const range = button.dataset.chartRange;
+      if (!CHART_RANGES[range] || ui.chartRange === range) return;
+      ui.chartRange = range;
+      renderStatistics();
+    });
+  }
+
   el.skillName.addEventListener('input', () => {
     el.nameCount.textContent = `${el.skillName.value.length} / 32`;
     if (el.nameError.textContent) setNameError('');
@@ -3502,7 +3749,7 @@ function handleKeydown(event) {
 function initNavObserver() {
   if (!('IntersectionObserver' in window)) return;
 
-  const sections = ['overview', 'skills', 'activity']
+  const sections = ['overview', 'skills', 'activity', 'statistics']
     .map((id) => document.getElementById(id))
     .filter(Boolean);
 
