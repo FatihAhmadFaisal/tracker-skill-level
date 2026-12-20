@@ -1,5 +1,9 @@
 # LevelUp — Real-Life Skill Tracker
 
+> **Demo live:** [Buka LevelUp di browser →](https://fatihahmadfaisal.github.io/tracker-skill-level/)
+>
+> Tidak perlu instalasi, build, atau menjalankan server. Klik link di atas dan aplikasi langsung terbuka lewat GitHub Pages. Data tersimpan di `localStorage` browser masing-masing.
+
 SPA bergaya RPG untuk melacak skill kehidupan nyata. Setiap skill punya level dan EXP sendiri, lengkap dengan progress bar, riwayat aktivitas, animasi level-up, dan penyimpanan `localStorage`.
 
 ## Jalankan aplikasi
